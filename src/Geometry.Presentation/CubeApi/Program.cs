@@ -1,13 +1,14 @@
 using Geometry.Application;
 using Geometry.Domain.CubeModel;
+using Geometry.Domain.Cylinder;
 using Geometry.Infrastructure.Persistence.EFCore;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-
 builder.Services.AddControllers();
+
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
@@ -19,7 +20,7 @@ builder.Services.AddSwaggerGen(c =>
     {
         Title = "Cube API",
         Version = "v1",
-        Description = "A REST API for managing cube geometric entities.",
+        Description = "A REST API for managing geometric entities (cubes and cylinders).",
         Contact = new Microsoft.OpenApi.Models.OpenApiContact
         {
             Name = "Geometry API Support"
@@ -28,60 +29,25 @@ builder.Services.AddSwaggerGen(c =>
 });
 
 // Configure database context
-var environment = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT")?.ToUpper();
-if (environment == "DEVELOPMENT")
-{
-    // For development, use PostgreSQL:
-    builder.Services.AddDbContext<GeometryDbContext>(options =>
-        options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
-}
-else
-{
-    // For production, use SQL Server:
-    builder.Services.AddDbContext<GeometryDbContext>(options =>
-        options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
-}
+// For this assignment, we use an in-memory database so it runs
+// without needing a real SQL Server or PostgreSQL instance.
+builder.Services.AddDbContext<GeometryDbContext>(options =>
+    options.UseInMemoryDatabase("GeometryDb"));
 
-// Register repository implementation
+// Register repository implementations
 builder.Services.AddScoped<ICubeRepository, CubeRepository>();
+builder.Services.AddScoped<ICylinderRepository, CylinderRepository>();
 
 // Register application services
 builder.Services.AddScoped<CubeService>();
 
 var app = builder.Build();
 
-// Apply migrations in Development mode
-if (app.Environment.IsDevelopment())
-{
-    using (var scope = app.Services.CreateScope())
-    {
-        var services = scope.ServiceProvider;
-        try
-        {
-            var context = services.GetRequiredService<GeometryDbContext>();
-            // Try to apply migrations, if migrations don't exist, ensure database is created
-            try
-            {
-                context.Database.Migrate();
-            }
-            catch
-            {
-                // If migrations don't exist, ensure database is created
-                context.Database.EnsureCreated();
-            }
-        }
-        catch (Exception ex)
-        {
-            var logger = services.GetRequiredService<ILogger<Program>>();
-            logger.LogError(ex, "An error occurred while setting up the database.");
-        }
-    }
-}
-
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+
     // Enable Swagger UI for API documentation
     app.UseSwagger();
     app.UseSwaggerUI(c =>
@@ -91,7 +57,10 @@ if (app.Environment.IsDevelopment())
     });
 }
 
+// If you want HTTPS later, you can uncomment this:
 // app.UseHttpsRedirection();
+
+// If you add auth later, you can uncomment this:
 // app.UseAuthorization();
 
 app.MapControllers();

@@ -1,46 +1,36 @@
 using Geometry.Domain.CubeModel;
 
-namespace Geometry.Infrastructure.Persistence.EFCore;
-
-/// <summary>
-/// Mapper class for converting between Cube domain entities and CubeDBO database objects.
-/// Provides bidirectional mapping functionality for persistence operations.
-/// </summary>
-public static class CubeMapper
+namespace Geometry.Infrastructure.Persistence.EFCore
 {
     /// <summary>
-    /// Maps a Cube domain entity to a CubeDBO database object.
+    /// Maps between <see cref="Cube"/> domain entities and <see cref="CubeDBO"/> persistence entities.
     /// </summary>
-    /// <param name="cube">The Cube domain entity to map.</param>
-    /// <returns>A new CubeDBO instance with properties mapped from the domain entity.</returns>
-    /// <exception cref="ArgumentNullException">Thrown when cube is null.</exception>
-    public static CubeDBO ToDBO(Cube cube)
+    public static class CubeMapper
     {
-        if (cube == null)
+        /// <summary>
+        /// Maps a <see cref="CubeDBO"/> to a <see cref="Cube"/> domain entity.
+        /// </summary>
+        /// <param name="dbo">The database object to convert.</param>
+        /// <returns>The corresponding <see cref="Cube"/> domain entity.</returns>
+        public static Cube ToDomain(CubeDBO dbo)
         {
-            throw new ArgumentNullException(nameof(cube));
+            // Assumes you have a Cube constructor like:
+            // public Cube(Guid id, int sideLength)
+            return new Cube(dbo.Id, dbo.SideLength);
         }
 
-        return new CubeDBO
+        /// <summary>
+        /// Maps a <see cref="Cube"/> domain entity to a <see cref="CubeDBO"/> persistence entity.
+        /// </summary>
+        /// <param name="cube">The domain entity to convert.</param>
+        /// <returns>The corresponding <see cref="CubeDBO"/>.</returns>
+        public static CubeDBO ToDBO(Cube cube)
         {
-            Id = cube.Id,
-            SideLength = cube.SideLength
-        };
-    }
-
-    /// <summary>
-    /// Maps a CubeDBO database object to a Cube domain entity.
-    /// </summary>
-    /// <param name="cubeDBO">The CubeDBO database object to map.</param>
-    /// <returns>A new Cube domain entity instance with properties mapped from the database object.</returns>
-    /// <exception cref="ArgumentNullException">Thrown when cubeDBO is null.</exception>
-    public static Cube ToDomain(CubeDBO cubeDBO)
-    {
-        if (cubeDBO == null)
-        {
-            throw new ArgumentNullException(nameof(cubeDBO));
+            return new CubeDBO
+            {
+                Id = cube.Id,
+                SideLength = cube.SideLength
+            };
         }
-
-        return new Cube(cubeDBO.Id, cubeDBO.SideLength);
     }
 }
